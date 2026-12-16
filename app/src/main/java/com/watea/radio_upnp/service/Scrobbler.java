@@ -75,6 +75,11 @@ public class Scrobbler {
   private long playingSince = -1;
   private boolean isScrobbled = false;
   private final Runnable scrobbleRunnable = this::scrobbleIfDue;
+  // Album lookup cache, used on the executor thread only
+  @NonNull
+  private String albumKey = "";
+  @Nullable
+  private String album = null;
 
   public Scrobbler(@NonNull Context context) {
     this.context = context;
@@ -260,6 +265,70 @@ public class Scrobbler {
     }
   }
 
+  // Album for a track, looked up once: Last.fm (if API key), then Deezer, then iTunes. Executor thread.
+  @Nullable
+  private String getAlbum(@NonNull String apiKey, @NonNull String artist, @NonNull String title) {
+    final String key = artist + "\n" + title;
+    if (key.equals(albumKey)) {
+      return album;
+    }
+    String result = null;
+    if (!apiKey.isEmpty()) {
+      try {
+        final JSONObject track = new JSONObject(get(android.net.Uri.parse(LAST_FM_URL).buildUpon()
+          .appendQueryParameter("method", "track.getInfo")
+          .appendQueryParameter("api_key", apiKey)
+          .appendQueryParameter("artist", artist)
+          .appendQueryParameter("track", title)
+          .appendQueryParameter("autocorrect", "1")
+          .appendQueryParameter("format", "json")
+          .build().toString(), null)).optJSONObject("track");
+        final JSONObject albumObject = (track == null) ? null : track.optJSONObject("album");
+        result = (albumObject == null) ? null : emptyToNull(albumObject.optString("title"));
+      } catch (Exception exception) {
+        Log.d(LOG_TAG, "Last.fm album lookup failed", exception);
+      }
+    }
+    if (result == null) {
+      try {
+        final JSONArray data = new JSONObject(get(android.net.Uri.parse("https://api.deezer.com/search").buildUpon()
+          .appendQueryParameter("q", "artist:\"" + artist + "\" track:\"" + title + "\"")
+          .appendQueryParameter("limit", "1")
+          .build().toString(), null)).optJSONArray("data");
+        if ((data != null) && (data.length() > 0)) {
+          final JSONObject albumObject = data.getJSONObject(0).optJSONObject("album");
+          result = (albumObject == null) ? null : emptyToNull(albumObject.optString("title"));
+        }
+      } catch (Exception exception) {
+        Log.d(LOG_TAG, "Deezer album lookup failed", exception);
+      }
+    }
+    if (result == null) {
+      try {
+        final JSONArray results = new JSONObject(get(android.net.Uri.parse("https://itunes.apple.com/search").buildUpon()
+          .appendQueryParameter("term", artist + " " + title)
+          .appendQueryParameter("entity", "song")
+          .appendQueryParameter("limit", "1")
+          .build().toString(), null)).optJSONArray("results");
+        if ((results != null) && (results.length() > 0)) {
+          // iTunes marks singles and EPs in the album name
+          result = emptyToNull(results.getJSONObject(0).optString("collectionName")
+            .replaceAll(" - (Single|EP)$", "").trim());
+        }
+      } catch (Exception exception) {
+        Log.d(LOG_TAG, "iTunes album lookup failed", exception);
+      }
+    }
+    albumKey = key;
+    album = result;
+    return result;
+  }
+
+  @Nullable
+  private static String emptyToNull(@Nullable String string) {
+    return ((string == null) || string.isEmpty()) ? null : string;
+  }
+
   @NonNull
   private String pref(int key) {
     return sharedPreferences.getString(context.getString(key), "").trim();
@@ -275,12 +344,16 @@ public class Scrobbler {
     final String token = pref(R.string.key_listenbrainz_token);
     final String listenBrainzUrl = getListenBrainzUrl(context, sharedPreferences);
     executor.execute(() -> {
+      final String trackAlbum = getAlbum(apiKey, artist, title);
       if (isLastFm && !apiKey.isEmpty() && !secret.isEmpty() && !session.isEmpty()) {
         try {
           final Map<String, String> params = new TreeMap<>();
           params.put("method", (timestamp < 0) ? "track.updateNowPlaying" : "track.scrobble");
           params.put("artist", artist);
           params.put("track", title);
+          if (trackAlbum != null) {
+            params.put("album", trackAlbum);
+          }
           if (timestamp >= 0) {
             params.put("timestamp", Long.toString(timestamp));
           }
@@ -302,6 +375,9 @@ public class Scrobbler {
             .put("artist_name", artist)
             .put("track_name", title)
             .put("additional_info", additionalInfo);
+          if (trackAlbum != null) {
+            trackMetadata.put("release_name", trackAlbum);
+          }
           final JSONObject listen = new JSONObject().put("track_metadata", trackMetadata);
           if (timestamp >= 0) {
             listen.put("listened_at", timestamp);

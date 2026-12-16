@@ -139,7 +139,8 @@ class NowPlayingCard {
   }
 
   void show() {
-    if (radio == null) {
+    // Already open (e.g. Play after Pause): nothing to do, no fade again
+    if ((radio == null) || isShowing()) {
       return;
     }
     cardView.setVisibility(View.VISIBLE);
