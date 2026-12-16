@@ -120,7 +120,8 @@ class ScrobbleController {
     final Runnable showLastFmStatus = () -> lastFmStatus.setText(get(R.string.key_lastfm_session).isEmpty() ?
       mainActivity.getString(R.string.scrobble_not_connected) :
       mainActivity.getString(R.string.scrobble_connected, get(R.string.key_lastfm_session_user)));
-    bind(view.findViewById(R.id.lastfm_enabled_switch), R.string.key_lastfm_enabled);
+    final CompoundButton lastFmSwitch = view.findViewById(R.id.lastfm_enabled_switch);
+    bind(lastFmSwitch, R.string.key_lastfm_enabled);
     bind(view.findViewById(R.id.lastfm_username_edit_text), R.string.key_lastfm_username, null);
     bind(view.findViewById(R.id.lastfm_api_key_edit_text), R.string.key_lastfm_api_key, null);
     bind(view.findViewById(R.id.lastfm_secret_edit_text), R.string.key_lastfm_secret, null);
@@ -159,6 +160,8 @@ class ScrobbleController {
           passwordEditText.setText("");
           if (finalError == null) {
             showLastFmStatus.run();
+            // Connected: scrobbling on
+            lastFmSwitch.setChecked(true);
           } else {
             lastFmStatus.setText(mainActivity.getString(R.string.scrobble_failed, finalError));
           }
@@ -167,7 +170,8 @@ class ScrobbleController {
     });
     // ListenBrainz
     final TextView listenBrainzStatus = view.findViewById(R.id.listenbrainz_status_text_view);
-    bind(view.findViewById(R.id.listenbrainz_enabled_switch), R.string.key_listenbrainz_enabled);
+    final CompoundButton listenBrainzSwitch = view.findViewById(R.id.listenbrainz_enabled_switch);
+    bind(listenBrainzSwitch, R.string.key_listenbrainz_enabled);
     bind(view.findViewById(R.id.listenbrainz_username_edit_text), R.string.key_listenbrainz_username, null);
     // Server: official ListenBrainz or a compatible one at a given URL
     final Spinner serverSpinner = view.findViewById(R.id.listenbrainz_server_spinner);
@@ -197,10 +201,12 @@ class ScrobbleController {
       listenBrainzStatus.setText(R.string.scrobble_connecting);
       executor.execute(() -> {
         String message;
+        boolean isValid = false;
         try {
           final JSONObject answer = new JSONObject(Scrobbler.get(
             Scrobbler.getListenBrainzUrl(mainActivity, sharedPreferences) + "validate-token", "Token " + token));
           if (answer.optBoolean("valid", false)) {
+            isValid = true;
             final String user = answer.optString("user_name");
             message = (username.isEmpty() || username.equalsIgnoreCase(user)) ?
               mainActivity.getString(R.string.scrobble_connected, user) :
@@ -212,7 +218,14 @@ class ScrobbleController {
           message = mainActivity.getString(R.string.scrobble_failed, exception.getMessage());
         }
         final String finalMessage = message;
-        handler.post(() -> listenBrainzStatus.setText(finalMessage));
+        final boolean finalIsValid = isValid;
+        handler.post(() -> {
+          listenBrainzStatus.setText(finalMessage);
+          // Valid token: scrobbling on
+          if (finalIsValid) {
+            listenBrainzSwitch.setChecked(true);
+          }
+        });
       });
     });
     // Last submission per service, refreshed each time the page is shown
