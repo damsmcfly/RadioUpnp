@@ -285,6 +285,12 @@ public class Scrobbler {
     return ((string == null) || string.isEmpty()) ? null : string;
   }
 
+  // Last result, shown on the Scrobbling page
+  private void setStatus(int key, boolean isOk, @NonNull String text) {
+    final String time = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(new java.util.Date());
+    sharedPreferences.edit().putString(context.getString(key), time + "  " + (isOk ? "✓ " : "✗ ") + text).apply();
+  }
+
   @NonNull
   private String pref(int key) {
     return sharedPreferences.getString(context.getString(key), "").trim();
@@ -300,7 +306,11 @@ public class Scrobbler {
     final String token = pref(R.string.key_listenbrainz_token);
     final String listenBrainzUrl = getListenBrainzUrl(context, sharedPreferences);
     executor.execute(() -> {
-      final String trackAlbum = getAlbum(apiKey, artist, title);
+      // "Now playing" goes out at once with what is already known; the scrobble waits for the lookup
+      final TrackInfo cached = TrackInfo.getCached(artist, title);
+      final String trackAlbum = (timestamp < 0) ? ((cached == null) ? null : cached.album) : getAlbum(apiKey, artist, title);
+      final String what = ((timestamp < 0) ? context.getString(R.string.scrobble_now_playing) : context.getString(R.string.scrobble_scrobbled)) +
+        " " + artist + " – " + title;
       if (isLastFm && !apiKey.isEmpty() && !secret.isEmpty() && !session.isEmpty()) {
         try {
           final Map<String, String> params = new TreeMap<>();
@@ -317,10 +327,22 @@ public class Scrobbler {
           params.put("sk", session);
           params.put("api_sig", sign(params, secret));
           params.put("format", "json");
-          postForm(LAST_FM_URL, params);
+          // Last.fm may report an error inside a normal answer
+          final JSONObject answer = new JSONObject(postForm(LAST_FM_URL, params));
+          if (answer.has("error")) {
+            throw new Exception(answer.optInt("error") + ": " + answer.optString("message"));
+          }
+          setStatus(R.string.key_lastfm_status, true, what);
         } catch (Exception exception) {
           Log.w(LOG_TAG, "Last.fm submission failed", exception);
+          setStatus(R.string.key_lastfm_status, false, what + " — " + exception.getMessage());
         }
+      }
+      if (isLastFm && (apiKey.isEmpty() || secret.isEmpty() || session.isEmpty())) {
+        setStatus(R.string.key_lastfm_status, false, context.getString(R.string.scrobble_not_set_up));
+      }
+      if (isListenBrainz && token.isEmpty()) {
+        setStatus(R.string.key_listenbrainz_status, false, context.getString(R.string.scrobble_not_set_up));
       }
       if (isListenBrainz && !token.isEmpty()) {
         try {
@@ -342,8 +364,10 @@ public class Scrobbler {
             .put("listen_type", (timestamp < 0) ? "playing_now" : "single")
             .put("payload", new JSONArray().put(listen));
           post(listenBrainzUrl + "submit-listens", body.toString(), "application/json", "Token " + token);
+          setStatus(R.string.key_listenbrainz_status, true, what);
         } catch (Exception exception) {
           Log.w(LOG_TAG, "ListenBrainz submission failed", exception);
+          setStatus(R.string.key_listenbrainz_status, false, what + " — " + exception.getMessage());
         }
       }
     });

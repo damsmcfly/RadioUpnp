@@ -225,4 +225,9 @@
     <string name="source_artwork">Artwork: %1$s</string>
     <string name="source_album">Album: %1$s</string>
     <string name="source_stats">Stats: %1$s</string>
+    <string name="scrobble_now_playing">Now playing:</string>
+    <string name="scrobble_scrobbled">Scrobbled:</string>
+    <string name="scrobble_not_set_up">Enabled but not set up (connect / token missing)</string>
+    <string name="scrobble_last">Last submission: %1$s</string>
+    <string name="scrobble_none_yet">No submission yet</string>
 </resources>

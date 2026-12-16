@@ -215,6 +215,16 @@ class ScrobbleController {
         handler.post(() -> listenBrainzStatus.setText(finalMessage));
       });
     });
-    return new Page(mainActivity, R.string.title_scrobble).setView(view);
+    // Last submission per service, refreshed each time the page is shown
+    final TextView lastFmLast = view.findViewById(R.id.lastfm_last_text_view);
+    final TextView listenBrainzLast = view.findViewById(R.id.listenbrainz_last_text_view);
+    final Runnable showLast = () -> {
+      final String lastFm = get(R.string.key_lastfm_status);
+      final String listenBrainz = get(R.string.key_listenbrainz_status);
+      lastFmLast.setText(lastFm.isEmpty() ? mainActivity.getString(R.string.scrobble_none_yet) : mainActivity.getString(R.string.scrobble_last, lastFm));
+      listenBrainzLast.setText(listenBrainz.isEmpty() ? mainActivity.getString(R.string.scrobble_none_yet) : mainActivity.getString(R.string.scrobble_last, listenBrainz));
+    };
+    showLast.run();
+    return new Page(mainActivity, R.string.title_scrobble).setView(view).setOnShow(showLast);
   }
 }

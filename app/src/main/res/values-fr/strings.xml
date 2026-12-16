@@ -206,4 +206,9 @@
     <string name="source_artwork">Pochette : %1$s</string>
     <string name="source_album">Album : %1$s</string>
     <string name="source_stats">Stats : %1$s</string>
+    <string name="scrobble_now_playing">En cours :</string>
+    <string name="scrobble_scrobbled">Scrobblé :</string>
+    <string name="scrobble_not_set_up">Activé mais non configuré (connexion / jeton manquant)</string>
+    <string name="scrobble_last">Dernier envoi : %1$s</string>
+    <string name="scrobble_none_yet">Aucun envoi pour l\'instant</string>
 </resources>

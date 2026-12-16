@@ -21,6 +21,12 @@
         android:textSize="15sp" />
 
     <TextView
+        android:id="@+id/lastfm_last_text_view"
+        style="@style/SettingsHint"
+        android:layout_marginTop="2dp"
+        android:textIsSelectable="true" />
+
+    <TextView
         style="@style/FormLabel"
         android:text="@string/scrobble_username" />
 
@@ -88,6 +94,12 @@
         android:paddingHorizontal="3dp"
         android:text="@string/scrobble_enabled"
         android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/listenbrainz_last_text_view"
+        style="@style/SettingsHint"
+        android:layout_marginTop="2dp"
+        android:textIsSelectable="true" />
 
     <TextView
         style="@style/FormLabel"

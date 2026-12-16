@@ -43,4 +43,6 @@
     <string name="key_listenbrainz_enabled" translatable="false">key_listenbrainz_enabled</string>
     <string name="key_listenbrainz_server" translatable="false">key_listenbrainz_server</string>
     <string name="key_listenbrainz_url" translatable="false">key_listenbrainz_url</string>
+    <string name="key_lastfm_status" translatable="false">key_lastfm_status</string>
+    <string name="key_listenbrainz_status" translatable="false">key_listenbrainz_status</string>
 </resources>
