@@ -53,6 +53,7 @@ import java.io.IOException;
 import java.util.Collection;
 
 public class RadioService extends MediaLibraryService {
+  private Scrobbler scrobbler;
   public static final boolean KEY_PCM_MODE_DEFAULT = true;
   public static final String ACTION_SLEEP_SET = "ACTION_SLEEP_SET";
   public static final String ACTION_SLEEP_CANCEL = "ACTION_SLEEP_CANCEL";
@@ -177,6 +178,7 @@ public class RadioService extends MediaLibraryService {
     public void onNewInformation(@NonNull String information, @NonNull String lockKey) {
       runIfLocked(lockKey, () -> {
         Log.d(LOG_TAG, "onNewInformation: " + information);
+        scrobbler.onInformation(information);
         assert sessionDevice != null;
         radioPlayer.buildSessionMetadata(sessionDevice.getRadio(), information);
       });
@@ -206,6 +208,7 @@ public class RadioService extends MediaLibraryService {
     public void onState(@NonNull State state, @NonNull String lockKey) {
       runIfLocked(lockKey, () -> {
         Log.d(LOG_TAG, "onState: " + state.name());
+        scrobbler.onPlaying(state == State.PLAYING);
         assert sessionDevice != null;
         radioPlayer.onSessionDeviceState(state);
         switch (state) {
@@ -314,6 +317,7 @@ public class RadioService extends MediaLibraryService {
   @Override
   public void onCreate() {
     super.onCreate();
+    scrobbler = new Scrobbler(this);
     Log.d(LOG_TAG, "onCreate");
     new Thread(SessionDevice::warmUpHttpDataSourceFactory).start();
     // Create RadioPlayer and MediaLibrarySession
@@ -357,6 +361,9 @@ public class RadioService extends MediaLibraryService {
   @Override
   public void onDestroy() {
     Log.d(LOG_TAG, "onDestroy");
+    if (scrobbler != null) {
+      scrobbler.onPlaying(false);
+    }
     // Stop and release sessionDevice before super.onDestroy()
     if (sessionDevice != null) {
       sessionDevice.stop();

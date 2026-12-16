@@ -115,6 +115,7 @@ public class MainActivity extends AppCompatActivity {
   private final Map<Integer, Page> pages = new HashMap<>();
   private AppBarLayout appBarLayout;
   private PlayerController playerController;
+  private ScrobbleController scrobbleController;
   private SleepController sleepController;
   private AlarmController alarmController;
   private SettingsController settingsController;
@@ -189,6 +190,7 @@ public class MainActivity extends AppCompatActivity {
     setSupportActionBar(findViewById(R.id.actionbar));
     sleepController = new SleepController(this);
     playerController = new PlayerController(this, findViewById(R.id.player_bar), sleepController);
+    scrobbleController = new ScrobbleController(this);
     assert getSupportActionBar() != null;
     getSupportActionBar().setDisplayHomeAsUpEnabled(true);
     // AppBarLayout and Toolbar
@@ -507,6 +509,8 @@ public class MainActivity extends AppCompatActivity {
       importExportController.launchExport();
     } else if (id == R.id.action_import) {
       importExportController.launchImport();
+    } else if (id == R.id.action_scrobble) {
+      scrobbleController.show();
     } else if (id == R.id.action_settings) {
       settingsController.show();
     } else if (id == R.id.action_about) {

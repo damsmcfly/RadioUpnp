@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/app_margin"
+    android:paddingBottom="@dimen/app_margin">
+
+    <!-- Last.fm -->
+    <TextView
+        style="@style/SettingsSection"
+        android:layout_marginTop="4dp"
+        android:text="@string/lastfm" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/lastfm_enabled_switch"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:paddingHorizontal="3dp"
+        android:text="@string/scrobble_enabled"
+        android:textSize="15sp" />
+
+    <TextView
+        style="@style/FormLabel"
+        android:text="@string/scrobble_username" />
+
+    <EditText
+        android:id="@+id/lastfm_username_edit_text"
+        style="@style/FormInput"
+        android:hint="@string/scrobble_username_hint"
+        android:inputType="text|textNoSuggestions" />
+
+    <TextView
+        style="@style/FormLabel"
+        android:text="@string/lastfm_api_key" />
+
+    <EditText
+        android:id="@+id/lastfm_api_key_edit_text"
+        style="@style/FormInput"
+        android:hint="@string/lastfm_api_key_hint"
+        android:inputType="text|textNoSuggestions" />
+
+    <TextView
+        style="@style/FormLabel"
+        android:text="@string/lastfm_secret" />
+
+    <EditText
+        android:id="@+id/lastfm_secret_edit_text"
+        style="@style/FormInput"
+        android:hint="@string/lastfm_secret_hint"
+        android:inputType="text|textNoSuggestions" />
+
+    <TextView
+        style="@style/FormLabel"
+        android:text="@string/lastfm_password" />
+
+    <EditText
+        android:id="@+id/lastfm_password_edit_text"
+        style="@style/FormInput"
+        android:hint="@string/lastfm_password_hint"
+        android:inputType="textPassword" />
+
+    <Button
+        android:id="@+id/lastfm_connect_button"
+        style="@style/FormButton"
+        android:layout_gravity="end"
+        android:layout_marginTop="10dp"
+        android:text="@string/action_connect" />
+
+    <TextView
+        android:id="@+id/lastfm_status_text_view"
+        style="@style/SettingsHint" />
+
+    <TextView
+        style="@style/SettingsHint"
+        android:autoLink="web"
+        android:text="@string/lastfm_help" />
+
+    <!-- ListenBrainz -->
+    <TextView
+        style="@style/SettingsSection"
+        android:text="@string/listenbrainz" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/listenbrainz_enabled_switch"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:paddingHorizontal="3dp"
+        android:text="@string/scrobble_enabled"
+        android:textSize="15sp" />
+
+    <TextView
+        style="@style/FormLabel"
+        android:text="@string/scrobble_username" />
+
+    <EditText
+        android:id="@+id/listenbrainz_username_edit_text"
+        style="@style/FormInput"
+        android:hint="@string/scrobble_username_hint"
+        android:inputType="text|textNoSuggestions" />
+
+    <TextView
+        style="@style/FormLabel"
+        android:text="@string/listenbrainz_token" />
+
+    <EditText
+        android:id="@+id/listenbrainz_token_edit_text"
+        style="@style/FormInput"
+        android:hint="@string/listenbrainz_token_hint"
+        android:inputType="text|textNoSuggestions" />
+
+    <Button
+        android:id="@+id/listenbrainz_check_button"
+        style="@style/FormButton"
+        android:layout_gravity="end"
+        android:layout_marginTop="10dp"
+        android:text="@string/action_check" />
+
+    <TextView
+        android:id="@+id/listenbrainz_status_text_view"
+        style="@style/SettingsHint" />
+
+    <TextView
+        style="@style/SettingsHint"
+        android:autoLink="web"
+        android:text="@string/listenbrainz_help" />
+
+</LinearLayout>

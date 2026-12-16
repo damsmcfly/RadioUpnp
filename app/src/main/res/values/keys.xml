@@ -33,4 +33,12 @@
     <string name="key_radio_name" translatable="false">radio_name</string>
     <string name="key_accent_color" translatable="false">key_accent_color</string>
     <string name="key_lastfm_api_key" translatable="false">key_lastfm_api_key</string>
+    <string name="key_lastfm_secret" translatable="false">key_lastfm_secret</string>
+    <string name="key_lastfm_username" translatable="false">key_lastfm_username</string>
+    <string name="key_lastfm_session" translatable="false">key_lastfm_session</string>
+    <string name="key_lastfm_session_user" translatable="false">key_lastfm_session_user</string>
+    <string name="key_lastfm_enabled" translatable="false">key_lastfm_enabled</string>
+    <string name="key_listenbrainz_token" translatable="false">key_listenbrainz_token</string>
+    <string name="key_listenbrainz_username" translatable="false">key_listenbrainz_username</string>
+    <string name="key_listenbrainz_enabled" translatable="false">key_listenbrainz_enabled</string>
 </resources>

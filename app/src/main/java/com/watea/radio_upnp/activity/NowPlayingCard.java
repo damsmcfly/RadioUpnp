@@ -140,13 +140,13 @@ class NowPlayingCard {
     cardView.setVisibility(View.VISIBLE);
     cardView.setAlpha(0f);
     cardView.animate().alpha(1f).setDuration(150).start();
-    expandImageButton.setImageResource(R.drawable.ic_close_fullscreen_white_24dp);
+    // Info button available once the card has been opened
+    expandImageButton.setVisibility(View.VISIBLE);
     refresh();
   }
 
   void hide() {
     cardView.setVisibility(View.GONE);
-    expandImageButton.setImageResource(R.drawable.ic_open_in_full_white_24dp);
   }
 
   void setRadio(@Nullable Radio radio) {
@@ -155,6 +155,7 @@ class NowPlayingCard {
       information = "";
       if (radio == null) {
         hide();
+        expandImageButton.setVisibility(View.GONE);
       } else if (isShowing()) {
         refresh();
       }

@@ -401,6 +401,8 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
       final Radio radio = getCurrentRadio();
       if ((radio == null) || mainActivity.getUpnpController().checkLocalNetworkAccessFor(radio.getUri())) {
         mediaController.play();
+        // Full now-playing card opens with playback
+        nowPlayingCard.show();
       }
     } else if (tag == TAG_ACTION_PAUSE) {
       mediaController.pause();

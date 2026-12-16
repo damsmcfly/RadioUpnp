@@ -89,22 +89,6 @@
         android:id="@+id/stream_mode_hint"
         style="@style/SettingsHint" />
 
-    <!-- Last.fm -->
-    <TextView
-        style="@style/SettingsSection"
-        android:text="@string/lastfm_section" />
-
-    <EditText
-        android:id="@+id/lastfm_api_key_edit_text"
-        style="@style/FormInput"
-        android:hint="@string/lastfm_api_key_hint"
-        android:inputType="text|textNoSuggestions" />
-
-    <TextView
-        style="@style/SettingsHint"
-        android:autoLink="web"
-        android:text="@string/lastfm_explanation" />
-
     <!-- Startup -->
     <TextView
         style="@style/SettingsSection"
