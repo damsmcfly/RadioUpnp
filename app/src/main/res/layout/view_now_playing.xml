@@ -116,6 +116,18 @@
                 app:drawableStartCompat="@drawable/ic_equalizer_white_24dp"
                 app:drawableTint="#B3FFFFFF" />
 
+            <!-- Where album, artwork and stats come from -->
+            <TextView
+                android:id="@+id/now_playing_source"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:alpha="0.55"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/now_playing_station"
                 android:layout_width="wrap_content"

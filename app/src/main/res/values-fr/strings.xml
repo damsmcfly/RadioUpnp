@@ -203,4 +203,7 @@
     <string name="listenbrainz_server_custom">Serveur compatible ListenBrainz</string>
     <string name="listenbrainz_url">URL du serveur</string>
     <string name="listenbrainz_url_hint">ex. https://listenbrainz.exemple.fr</string>
+    <string name="source_artwork">Pochette : %1$s</string>
+    <string name="source_album">Album : %1$s</string>
+    <string name="source_stats">Stats : %1$s</string>
 </resources>

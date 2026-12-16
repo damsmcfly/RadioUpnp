@@ -222,4 +222,7 @@
     <string name="listenbrainz_server_custom">ListenBrainz-like server</string>
     <string name="listenbrainz_url">Server URL</string>
     <string name="listenbrainz_url_hint">e.g. https://listenbrainz.example.com</string>
+    <string name="source_artwork">Artwork: %1$s</string>
+    <string name="source_album">Album: %1$s</string>
+    <string name="source_stats">Stats: %1$s</string>
 </resources>

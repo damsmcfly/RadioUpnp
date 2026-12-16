@@ -75,11 +75,7 @@ public class Scrobbler {
   private long playingSince = -1;
   private boolean isScrobbled = false;
   private final Runnable scrobbleRunnable = this::scrobbleIfDue;
-  // Album lookup cache, used on the executor thread only
-  @NonNull
-  private String albumKey = "";
-  @Nullable
-  private String album = null;
+
 
   public Scrobbler(@NonNull Context context) {
     this.context = context;
@@ -265,64 +261,10 @@ public class Scrobbler {
     }
   }
 
-  // Album for a track, looked up once: Last.fm (if API key), then Deezer, then iTunes. Executor thread.
+  // Album for a track (shared lookup, cached). Executor thread.
   @Nullable
   private String getAlbum(@NonNull String apiKey, @NonNull String artist, @NonNull String title) {
-    final String key = artist + "\n" + title;
-    if (key.equals(albumKey)) {
-      return album;
-    }
-    String result = null;
-    if (!apiKey.isEmpty()) {
-      try {
-        final JSONObject track = new JSONObject(get(android.net.Uri.parse(LAST_FM_URL).buildUpon()
-          .appendQueryParameter("method", "track.getInfo")
-          .appendQueryParameter("api_key", apiKey)
-          .appendQueryParameter("artist", artist)
-          .appendQueryParameter("track", title)
-          .appendQueryParameter("autocorrect", "1")
-          .appendQueryParameter("format", "json")
-          .build().toString(), null)).optJSONObject("track");
-        final JSONObject albumObject = (track == null) ? null : track.optJSONObject("album");
-        result = (albumObject == null) ? null : emptyToNull(albumObject.optString("title"));
-      } catch (Exception exception) {
-        Log.d(LOG_TAG, "Last.fm album lookup failed", exception);
-      }
-    }
-    if (result == null) {
-      try {
-        final JSONArray data = new JSONObject(get(android.net.Uri.parse("https://api.deezer.com/search").buildUpon()
-          .appendQueryParameter("q", "artist:\"" + artist + "\" track:\"" + title + "\"")
-          .appendQueryParameter("limit", "1")
-          .build().toString(), null)).optJSONArray("data");
-        if ((data != null) && (data.length() > 0)) {
-          final JSONObject albumObject = data.getJSONObject(0).optJSONObject("album");
-          result = (albumObject == null) ? null : emptyToNull(albumObject.optString("title"));
-        }
-      } catch (Exception exception) {
-        Log.d(LOG_TAG, "Deezer album lookup failed", exception);
-      }
-    }
-    if (result == null) {
-      try {
-        final JSONArray results = new JSONObject(get(android.net.Uri.parse("https://itunes.apple.com/search").buildUpon()
-          .appendQueryParameter("term", artist + " " + title)
-          .appendQueryParameter("entity", "song")
-          .appendQueryParameter("limit", "1")
-          .build().toString(), null)).optJSONArray("results");
-        if ((results != null) && (results.length() > 0)) {
-          // iTunes marks singles and EPs in the album name
-          result = emptyToNull(results.getJSONObject(0).optString("collectionName"));
-        }
-      } catch (Exception exception) {
-        Log.d(LOG_TAG, "iTunes album lookup failed", exception);
-      }
-    }
-    // Whatever the source
-    result = cleanAlbum(result);
-    albumKey = key;
-    album = result;
-    return result;
+    return TrackInfo.lookup(apiKey, artist, title).album;
   }
 
   // Drops release-type suffixes some catalogues add: "X - Single", "X - EP", "X (Single)", "X [EP]"

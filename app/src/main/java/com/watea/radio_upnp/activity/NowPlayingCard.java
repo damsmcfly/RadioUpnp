@@ -45,6 +45,7 @@ import com.watea.radio_upnp.R;
 import com.watea.radio_upnp.model.Radio;
 import com.watea.radio_upnp.model.Radios;
 import com.watea.radio_upnp.service.Scrobbler;
+import com.watea.radio_upnp.service.TrackInfo;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -56,6 +57,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -84,6 +87,8 @@ class NowPlayingCard {
   @NonNull
   private final TextView stationTextView;
   @NonNull
+  private final TextView sourceTextView;
+  @NonNull
   private final View dividerView;
   @NonNull
   private final SharedPreferences sharedPreferences;
@@ -95,11 +100,7 @@ class NowPlayingCard {
   private String information = "";
   // Network answers for an older track are dropped
   private int requestId = 0;
-  // Last artwork found, for the information it was found for
-  @NonNull
-  private String artworkKey = "";
-  @Nullable
-  private Bitmap artwork = null;
+
 
   NowPlayingCard(@NonNull MainActivity mainActivity, @NonNull ImageButton expandImageButton) {
     this.mainActivity = mainActivity;
@@ -112,6 +113,7 @@ class NowPlayingCard {
     albumTextView = cardView.findViewById(R.id.now_playing_album);
     statsTextView = cardView.findViewById(R.id.now_playing_stats);
     stationTextView = cardView.findViewById(R.id.now_playing_station);
+    sourceTextView = cardView.findViewById(R.id.now_playing_source);
     dividerView = cardView.findViewById(R.id.now_playing_divider);
     sharedPreferences = Radios.getAppPreferences(mainActivity);
     // Rounded logo, like the buttons
@@ -185,37 +187,58 @@ class NowPlayingCard {
     }
     final int id = ++requestId;
     final Bitmap icon = radio.getIcon();
-    // Radio logo until (and unless) artwork is found
-    final boolean hasArtwork = (artwork != null) && artworkKey.equals(radio.getId() + information);
-    setArtwork(hasArtwork ? artwork : icon);
     // Real radio logo before the station name
     final int iconSize = Math.round(24 * mainActivity.getResources().getDisplayMetrics().density);
     final BitmapDrawable stationIcon = new BitmapDrawable(mainActivity.getResources(),
       Bitmap.createScaledBitmap(icon, iconSize, iconSize, true));
     stationTextView.setCompoundDrawablesRelativeWithIntrinsicBounds(stationIcon, null, null, null);
     stationTextView.setText(radio.getName());
-    // ICY title is usually "Artist - Title"
-    String artist = "";
-    String title = information;
-    final int separator = information.indexOf(" - ");
-    if (separator > 0) {
-      artist = information.substring(0, separator).trim();
-      title = information.substring(separator + 3).trim();
-    }
-    setLine(titleTextView, title.isEmpty() ? null : title);
-    setLine(artistTextView, artist.isEmpty() ? null : artist);
-    setLine(albumTextView, null);
-    setLine(statsTextView, null);
-    if (artist.isEmpty() || title.isEmpty()) {
+    final String[] parts = Scrobbler.split(information);
+    final String artist = (parts == null) ? null : parts[0];
+    final String title = (parts == null) ? (information.isEmpty() ? null : information) : parts[1];
+    setLine(titleTextView, title);
+    setLine(artistTextView, artist);
+    // Known already: shown at once, else radio logo until the lookup answers
+    final TrackInfo cached = (parts == null) ? null : TrackInfo.getCached(artist, title);
+    show(cached, null, icon);
+    if (parts == null) {
       return;
     }
-    if (!hasArtwork) {
-      fetchArtwork(id, radio.getId() + information, artist, title);
-    }
     final String apiKey = sharedPreferences.getString(mainActivity.getString(R.string.key_lastfm_api_key), "").trim();
-    if (!apiKey.isEmpty()) {
-      fetchLastFm(id, apiKey, artist, title);
+    executor.execute(() -> {
+      final TrackInfo trackInfo = TrackInfo.lookup(apiKey, artist, title);
+      final Bitmap artwork = TrackInfo.getBitmap(trackInfo.artworkUrl);
+      handler.post(() -> {
+        if ((id == requestId) && (radio != null)) {
+          show(trackInfo, artwork, icon);
+        }
+      });
+    });
+  }
+
+  // Album, stats, artwork (radio logo as fallback) and where they come from
+  private void show(@Nullable TrackInfo trackInfo, @Nullable Bitmap artwork, @NonNull Bitmap icon) {
+    setArtwork((artwork == null) ? icon : artwork);
+    setLine(albumTextView, (trackInfo == null) ? null : trackInfo.album);
+    String stats = null;
+    if ((trackInfo != null) && (trackInfo.listeners >= 0) && (trackInfo.plays >= 0)) {
+      final NumberFormat numberFormat = NumberFormat.getInstance();
+      stats = mainActivity.getString(R.string.lastfm_stats,
+        numberFormat.format(trackInfo.listeners), numberFormat.format(trackInfo.plays));
     }
+    setLine(statsTextView, stats);
+    // Source line: only what was actually found
+    final List<String> sources = new ArrayList<>();
+    if ((trackInfo != null) && (artwork != null) && (trackInfo.artworkSource != null)) {
+      sources.add(mainActivity.getString(R.string.source_artwork, trackInfo.artworkSource));
+    }
+    if ((trackInfo != null) && (trackInfo.albumSource != null)) {
+      sources.add(mainActivity.getString(R.string.source_album, trackInfo.albumSource));
+    }
+    if (stats != null) {
+      sources.add(mainActivity.getString(R.string.source_stats, TrackInfo.LAST_FM));
+    }
+    setLine(sourceTextView, sources.isEmpty() ? null : String.join("  ·  ", sources));
   }
 
   // Front image and blurred, dimmed background
@@ -225,140 +248,8 @@ class NowPlayingCard {
     backgroundImageView.setImageBitmap(Bitmap.createScaledBitmap(bitmap, 8, 8, true));
   }
 
-  // Deezer first, then iTunes; no key needed
-  private void fetchArtwork(int id, @NonNull String key, @NonNull String artist, @NonNull String title) {
-    executor.execute(() -> {
-      Bitmap bitmap = null;
-      try {
-        String imageUrl = null;
-        final JSONObject deezer = new JSONObject(get(Uri.parse("https://api.deezer.com/search").buildUpon()
-          .appendQueryParameter("q", "artist:\"" + artist + "\" track:\"" + title + "\"")
-          .appendQueryParameter("limit", "1")
-          .build().toString()));
-        final JSONArray deezerData = deezer.optJSONArray("data");
-        if ((deezerData != null) && (deezerData.length() > 0)) {
-          final JSONObject album = deezerData.getJSONObject(0).optJSONObject("album");
-          if (album != null) {
-            imageUrl = album.optString("cover_xl", album.optString("cover_big", ""));
-          }
-        }
-        if ((imageUrl == null) || imageUrl.isEmpty()) {
-          final JSONObject itunes = new JSONObject(get(Uri.parse("https://itunes.apple.com/search").buildUpon()
-            .appendQueryParameter("term", artist + " " + title)
-            .appendQueryParameter("entity", "song")
-            .appendQueryParameter("limit", "1")
-            .build().toString()));
-          final JSONArray results = itunes.optJSONArray("results");
-          if ((results != null) && (results.length() > 0)) {
-            imageUrl = results.getJSONObject(0).optString("artworkUrl100", "").replace("100x100", "600x600");
-          }
-        }
-        if ((imageUrl != null) && !imageUrl.isEmpty()) {
-          final HttpURLConnection connection = (HttpURLConnection) new URL(imageUrl).openConnection();
-          connection.setConnectTimeout(8000);
-          connection.setReadTimeout(8000);
-          try (InputStream inputStream = connection.getInputStream()) {
-            bitmap = BitmapFactory.decodeStream(inputStream);
-          } finally {
-            connection.disconnect();
-          }
-        }
-      } catch (Exception exception) {
-        Log.d(LOG_TAG, "Artwork request failed", exception);
-      }
-      final Bitmap finalBitmap = bitmap;
-      handler.post(() -> {
-        if (finalBitmap != null) {
-          artwork = finalBitmap;
-          artworkKey = key;
-        }
-        if ((id == requestId) && isShowing() && (finalBitmap != null)) {
-          setArtwork(finalBitmap);
-        }
-      });
-    });
-  }
-
-  @NonNull
-  private static String get(@NonNull String url) throws Exception {
-    final HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-    connection.setConnectTimeout(8000);
-    connection.setReadTimeout(8000);
-    try (BufferedReader reader = new BufferedReader(
-      new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
-      final StringBuilder body = new StringBuilder();
-      String line;
-      while ((line = reader.readLine()) != null) {
-        body.append(line);
-      }
-      return body.toString();
-    } finally {
-      connection.disconnect();
-    }
-  }
-
   private void setLine(@NonNull TextView textView, @Nullable String text) {
     textView.setText(text);
     textView.setVisibility((text == null) ? View.GONE : View.VISIBLE);
-    dividerView.setVisibility(View.VISIBLE);
-  }
-
-  // track.getInfo: album and listeners / plays
-  private void fetchLastFm(int id, @NonNull String apiKey, @NonNull String artist, @NonNull String title) {
-    final String url = Uri.parse(LAST_FM_URL).buildUpon()
-      .appendQueryParameter("method", "track.getInfo")
-      .appendQueryParameter("api_key", apiKey)
-      .appendQueryParameter("artist", artist)
-      .appendQueryParameter("track", title)
-      .appendQueryParameter("autocorrect", "1")
-      .appendQueryParameter("format", "json")
-      .build().toString();
-    executor.execute(() -> {
-      String album = null;
-      String stats = null;
-      HttpURLConnection connection = null;
-      try {
-        connection = (HttpURLConnection) new URL(url).openConnection();
-        connection.setConnectTimeout(8000);
-        connection.setReadTimeout(8000);
-        final StringBuilder body = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-          new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
-          String line;
-          while ((line = reader.readLine()) != null) {
-            body.append(line);
-          }
-        }
-        final JSONObject track = new JSONObject(body.toString()).optJSONObject("track");
-        if (track != null) {
-          final JSONObject albumObject = track.optJSONObject("album");
-          if (albumObject != null) {
-            final String albumTitle = albumObject.optString("title");
-            album = Scrobbler.cleanAlbum(albumTitle);
-          }
-          final long listeners = track.optLong("listeners", -1);
-          final long plays = track.optLong("playcount", -1);
-          if ((listeners >= 0) && (plays >= 0)) {
-            final NumberFormat numberFormat = NumberFormat.getInstance();
-            stats = mainActivity.getString(R.string.lastfm_stats,
-              numberFormat.format(listeners), numberFormat.format(plays));
-          }
-        }
-      } catch (Exception exception) {
-        Log.d(LOG_TAG, "Last.fm request failed", exception);
-      } finally {
-        if (connection != null) {
-          connection.disconnect();
-        }
-      }
-      final String finalAlbum = album;
-      final String finalStats = stats;
-      handler.post(() -> {
-        if ((id == requestId) && isShowing()) {
-          setLine(albumTextView, finalAlbum);
-          setLine(statsTextView, finalStats);
-        }
-      });
-    });
   }
 }

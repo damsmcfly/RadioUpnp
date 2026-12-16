@@ -37,6 +37,8 @@ import android.view.GestureDetector;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.Bitmap;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -54,6 +56,8 @@ import androidx.media3.session.SessionToken;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.watea.radio_upnp.R;
+import com.watea.radio_upnp.service.TrackInfo;
+import com.watea.radio_upnp.service.Scrobbler;
 import com.watea.radio_upnp.adapter.RadiosMainAdapter;
 import com.watea.radio_upnp.adapter.UiUtils;
 import com.watea.radio_upnp.model.Radio;
@@ -78,6 +82,8 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
   private final View playerBarView;
   @NonNull
   private final NowPlayingCard nowPlayingCard;
+  // Track history lookups, one at a time
+  private final java.util.concurrent.ExecutorService historyExecutor = java.util.concurrent.Executors.newSingleThreadExecutor();
   @NonNull
   private final ImageButton playImageButton;
   @NonNull
@@ -501,6 +507,13 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
     return nowPlayingCard;
   }
 
+  @NonNull
+  private GradientDrawable roundedBackground() {
+    final GradientDrawable drawable = new GradientDrawable();
+    drawable.setCornerRadius(5 * mainActivity.getResources().getDisplayMetrics().density);
+    return drawable;
+  }
+
   private void fillPlaylist() {
     playlistLinearLayout.removeAllViews();
     final LayoutInflater layoutInflater = LayoutInflater.from(mainActivity);
@@ -508,6 +521,33 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
       final View row = layoutInflater.inflate(R.layout.row_playlist, playlistLinearLayout, false);
       ((TextView) row.findViewById(R.id.row_playlist_date_text_view)).setText(playInformation.get(RadioPlayer.DATE));
       ((TextView) row.findViewById(R.id.row_playlist_information_text_view)).setText(playInformation.get(RadioPlayer.INFORMATION));
+      // Artwork and album, if any; radio logo meanwhile / otherwise
+      final ImageView artworkImageView = row.findViewById(R.id.row_playlist_artwork_image_view);
+      final TextView albumTextView = row.findViewById(R.id.row_playlist_album_text_view);
+      artworkImageView.setClipToOutline(true);
+      artworkImageView.setBackground(roundedBackground());
+      final Radio currentRadio = getCurrentRadio();
+      if (currentRadio != null) {
+        artworkImageView.setImageBitmap(currentRadio.getIcon());
+      }
+      final String[] parts = Scrobbler.split(playInformation.get(RadioPlayer.INFORMATION));
+      if (parts != null) {
+        final String apiKey = Radios.getAppPreferences(mainActivity)
+          .getString(mainActivity.getString(R.string.key_lastfm_api_key), "").trim();
+        historyExecutor.execute(() -> {
+          final TrackInfo trackInfo = TrackInfo.lookup(apiKey, parts[0], parts[1]);
+          final Bitmap thumbnail = TrackInfo.getBitmap(trackInfo.thumbnailUrl);
+          artworkImageView.post(() -> {
+            if (thumbnail != null) {
+              artworkImageView.setImageBitmap(thumbnail);
+            }
+            if (trackInfo.album != null) {
+              albumTextView.setText(trackInfo.album);
+              albumTextView.setVisibility(View.VISIBLE);
+            }
+          });
+        });
+      }
       row.setOnClickListener(v -> {
         final String selectedInformation = playInformation.get(RadioPlayer.INFORMATION);
         if (selectedInformation != null) {
