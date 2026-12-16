@@ -128,8 +128,7 @@
                 android:maxLines="1"
                 android:textColor="@color/white"
                 android:textSize="15sp"
-                app:drawableStartCompat="@drawable/ic_radio_white_24dp"
-                app:drawableTint="#B3FFFFFF" />
+/>
 
         </LinearLayout>
     </ScrollView>
