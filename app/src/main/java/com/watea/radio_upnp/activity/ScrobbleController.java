@@ -31,7 +31,10 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.CompoundButton;
+import android.widget.Spinner;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -166,6 +169,27 @@ class ScrobbleController {
     final TextView listenBrainzStatus = view.findViewById(R.id.listenbrainz_status_text_view);
     bind(view.findViewById(R.id.listenbrainz_enabled_switch), R.string.key_listenbrainz_enabled);
     bind(view.findViewById(R.id.listenbrainz_username_edit_text), R.string.key_listenbrainz_username, null);
+    // Server: official ListenBrainz or a compatible one at a given URL
+    final Spinner serverSpinner = view.findViewById(R.id.listenbrainz_server_spinner);
+    final View urlGroup = view.findViewById(R.id.listenbrainz_url_group);
+    serverSpinner.setAdapter(new ArrayAdapter<>(mainActivity, R.layout.view_spinner_item,
+      new String[]{mainActivity.getString(R.string.listenbrainz_server_official), mainActivity.getString(R.string.listenbrainz_server_custom)}));
+    final int server = sharedPreferences.getInt(mainActivity.getString(R.string.key_listenbrainz_server), 0);
+    serverSpinner.setSelection(server, false);
+    urlGroup.setVisibility((server == 1) ? View.VISIBLE : View.GONE);
+    serverSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+      @Override
+      public void onItemSelected(AdapterView<?> parent, View itemView, int position, long id) {
+        sharedPreferences.edit().putInt(mainActivity.getString(R.string.key_listenbrainz_server), position).apply();
+        urlGroup.setVisibility((position == 1) ? View.VISIBLE : View.GONE);
+        listenBrainzStatus.setText("");
+      }
+
+      @Override
+      public void onNothingSelected(AdapterView<?> parent) {
+      }
+    });
+    bind(view.findViewById(R.id.listenbrainz_url_edit_text), R.string.key_listenbrainz_url, () -> listenBrainzStatus.setText(""));
     bind(view.findViewById(R.id.listenbrainz_token_edit_text), R.string.key_listenbrainz_token, () -> listenBrainzStatus.setText(""));
     view.findViewById(R.id.listenbrainz_check_button).setOnClickListener(v -> {
       final String token = get(R.string.key_listenbrainz_token).trim();
@@ -174,7 +198,8 @@ class ScrobbleController {
       executor.execute(() -> {
         String message;
         try {
-          final JSONObject answer = new JSONObject(Scrobbler.get(Scrobbler.LISTENBRAINZ_URL + "validate-token", "Token " + token));
+          final JSONObject answer = new JSONObject(Scrobbler.get(
+            Scrobbler.getListenBrainzUrl(mainActivity, sharedPreferences) + "validate-token", "Token " + token));
           if (answer.optBoolean("valid", false)) {
             final String user = answer.optString("user_name");
             message = (username.isEmpty() || username.equalsIgnoreCase(user)) ?

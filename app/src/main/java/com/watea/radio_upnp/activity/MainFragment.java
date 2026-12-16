@@ -58,6 +58,8 @@ public class MainFragment extends MainActivityFragment {
     public void onClick(@NonNull Radio radio) {
       if (getNetworkProxy().isDeviceOnline()) {
         getMainActivity().getPlayerController().startReading(radio);
+        // Playback starts: show the full now-playing card
+        getMainActivity().getPlayerController().getNowPlayingCard().showFor(radio);
         radioLongPressUserHint.show();
       } else {
         tell(R.string.no_internet);

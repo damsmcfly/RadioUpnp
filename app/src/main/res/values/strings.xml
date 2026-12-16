@@ -217,4 +217,9 @@
     <string name="scrobble_connecting">Connecting…</string>
     <string name="scrobble_failed">Failed: %1$s</string>
     <string name="listenbrainz_user_mismatch">Token belongs to %1$s, not %2$s</string>
+    <string name="listenbrainz_server">Server</string>
+    <string name="listenbrainz_server_official">ListenBrainz</string>
+    <string name="listenbrainz_server_custom">ListenBrainz-like server</string>
+    <string name="listenbrainz_url">Server URL</string>
+    <string name="listenbrainz_url_hint">e.g. https://listenbrainz.example.com</string>
 </resources>

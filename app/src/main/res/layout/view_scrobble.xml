@@ -91,6 +91,33 @@
 
     <TextView
         style="@style/FormLabel"
+        android:text="@string/listenbrainz_server" />
+
+    <Spinner
+        android:id="@+id/listenbrainz_server_spinner"
+        style="@style/FormDropdown" />
+
+    <!-- Only for an LB-like server -->
+    <LinearLayout
+        android:id="@+id/listenbrainz_url_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/FormLabel"
+            android:text="@string/listenbrainz_url" />
+
+        <EditText
+            android:id="@+id/listenbrainz_url_edit_text"
+            style="@style/FormInput"
+            android:hint="@string/listenbrainz_url_hint"
+            android:inputType="textUri" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/FormLabel"
         android:text="@string/scrobble_username" />
 
     <EditText

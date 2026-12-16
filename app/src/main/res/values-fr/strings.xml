@@ -198,4 +198,9 @@
     <string name="scrobble_connecting">Connexion…</string>
     <string name="scrobble_failed">Échec : %1$s</string>
     <string name="listenbrainz_user_mismatch">Le jeton appartient à %1$s, pas à %2$s</string>
+    <string name="listenbrainz_server">Serveur</string>
+    <string name="listenbrainz_server_official">ListenBrainz</string>
+    <string name="listenbrainz_server_custom">Serveur compatible ListenBrainz</string>
+    <string name="listenbrainz_url">URL du serveur</string>
+    <string name="listenbrainz_url_hint">ex. https://listenbrainz.exemple.fr</string>
 </resources>

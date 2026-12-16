@@ -133,6 +133,11 @@ class NowPlayingCard {
     }
   }
 
+  void showFor(@NonNull Radio radio) {
+    setRadio(radio);
+    show();
+  }
+
   void show() {
     if (radio == null) {
       return;

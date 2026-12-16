@@ -58,7 +58,7 @@ public class Scrobbler {
   public static final String LAST_FM_URL = "https://ws.audioscrobbler.com/2.0/";
   public static final String LISTENBRAINZ_URL = "https://api.listenbrainz.org/1/";
   private static final String LOG_TAG = Scrobbler.class.getSimpleName();
-  private static final long SCROBBLE_AFTER_MS = 60_000;
+  private static final long SCROBBLE_AFTER_MS = 30_000;
   private static final String CLIENT = "RadioUpnp";
   @NonNull
   private final Context context;
@@ -79,6 +79,25 @@ public class Scrobbler {
   public Scrobbler(@NonNull Context context) {
     this.context = context;
     sharedPreferences = Radios.getAppPreferences(context);
+  }
+
+  // API root, ending with "/": official server, or LB-like server URL (".../1/" added if missing)
+  @NonNull
+  public static String getListenBrainzUrl(@NonNull Context context, @NonNull SharedPreferences sharedPreferences) {
+    if (sharedPreferences.getInt(context.getString(R.string.key_listenbrainz_server), 0) == 0) {
+      return LISTENBRAINZ_URL;
+    }
+    String url = sharedPreferences.getString(context.getString(R.string.key_listenbrainz_url), "").trim();
+    while (url.endsWith("/")) {
+      url = url.substring(0, url.length() - 1);
+    }
+    if (url.isEmpty()) {
+      return LISTENBRAINZ_URL;
+    }
+    if (!url.startsWith("http://") && !url.startsWith("https://")) {
+      url = "https://" + url;
+    }
+    return (url.endsWith("/1") ? url : url + "/1") + "/";
   }
 
   // ICY title is usually "Artist - Title"; null if not in that form
@@ -254,6 +273,7 @@ public class Scrobbler {
     final String secret = pref(R.string.key_lastfm_secret);
     final String session = pref(R.string.key_lastfm_session);
     final String token = pref(R.string.key_listenbrainz_token);
+    final String listenBrainzUrl = getListenBrainzUrl(context, sharedPreferences);
     executor.execute(() -> {
       if (isLastFm && !apiKey.isEmpty() && !secret.isEmpty() && !session.isEmpty()) {
         try {
@@ -289,7 +309,7 @@ public class Scrobbler {
           final JSONObject body = new JSONObject()
             .put("listen_type", (timestamp < 0) ? "playing_now" : "single")
             .put("payload", new JSONArray().put(listen));
-          post(LISTENBRAINZ_URL + "submit-listens", body.toString(), "application/json", "Token " + token);
+          post(listenBrainzUrl + "submit-listens", body.toString(), "application/json", "Token " + token);
         } catch (Exception exception) {
           Log.w(LOG_TAG, "ListenBrainz submission failed", exception);
         }

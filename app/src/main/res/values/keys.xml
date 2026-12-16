@@ -41,4 +41,6 @@
     <string name="key_listenbrainz_token" translatable="false">key_listenbrainz_token</string>
     <string name="key_listenbrainz_username" translatable="false">key_listenbrainz_username</string>
     <string name="key_listenbrainz_enabled" translatable="false">key_listenbrainz_enabled</string>
+    <string name="key_listenbrainz_server" translatable="false">key_listenbrainz_server</string>
+    <string name="key_listenbrainz_url" translatable="false">key_listenbrainz_url</string>
 </resources>

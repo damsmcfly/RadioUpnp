@@ -319,9 +319,6 @@ public class MainActivity extends AppCompatActivity {
   }
 
   void onFragmentResume(@NonNull MainActivityFragment mainActivityFragment) {
-    if (playerController != null) {
-      playerController.getNowPlayingCard().hide();
-    }
     invalidateOptionsMenu();
     assert getSupportActionBar() != null;
     getSupportActionBar().setTitle(mainActivityFragment.getTitle());
@@ -384,7 +381,15 @@ public class MainActivity extends AppCompatActivity {
     return fragment;
   }
 
+  private void hideNowPlayingCard() {
+    if (playerController != null) {
+      playerController.getNowPlayingCard().hide();
+    }
+  }
+
   private void showFragment(@NonNull Fragment fragment) {
+    // Going to another screen closes the card
+    hideNowPlayingCard();
     executePendingTransactions();
     final Fragment currentFragment = getCurrentFragment();
     // Same screen already shown: don't stack it twice (would need two back presses)
@@ -542,6 +547,7 @@ public class MainActivity extends AppCompatActivity {
 
   // Main destinations: always start from the radio list, so the back stack stays short
   private void onBottomNavigationSelected(@NonNull Class<? extends Fragment> fragmentClass) {
+    hideNowPlayingCard();
     final Fragment currentFragment = getCurrentFragment();
     if ((currentFragment != null) && (currentFragment.getClass() == fragmentClass) && !(currentFragment instanceof PageFragment)) {
       return;
