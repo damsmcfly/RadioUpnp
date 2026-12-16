@@ -190,4 +190,9 @@
     <string name="action_allow">Allow</string>
     <string name="action_not_now">Not now</string>
     <string name="no_radio_for_alarm">Add a radio to your list first.</string>
+    <string name="now_playing">Now playing</string>
+    <string name="lastfm_stats">Listeners: %1$s | Plays: %2$s</string>
+    <string name="lastfm_section">Last.fm (optional)</string>
+    <string name="lastfm_api_key_hint">API key</string>
+    <string name="lastfm_explanation">With a free Last.fm API key, the now-playing card shows the album and listener / play counts. Get one at last.fm/api/account/create.</string>
 </resources>

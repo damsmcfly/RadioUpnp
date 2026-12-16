@@ -171,4 +171,9 @@
     <string name="action_allow">Autoriser</string>
     <string name="action_not_now">Plus tard</string>
     <string name="no_radio_for_alarm">Ajoutez d\'abord une radio à votre liste.</string>
+    <string name="now_playing">En cours de lecture</string>
+    <string name="lastfm_stats">Auditeurs : %1$s | Écoutes : %2$s</string>
+    <string name="lastfm_section">Last.fm (facultatif)</string>
+    <string name="lastfm_api_key_hint">Clé d\'API</string>
+    <string name="lastfm_explanation">Avec une clé d\'API Last.fm gratuite, la fiche en cours de lecture affiche l\'album et le nombre d\'auditeurs / d\'écoutes. Obtenez-en une sur last.fm/api/account/create.</string>
 </resources>

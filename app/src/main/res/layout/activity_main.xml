@@ -57,6 +57,9 @@
 
             </androidx.core.widget.NestedScrollView>
 
+            <!-- Full now-playing card (player bar expand button) -->
+            <include layout="@layout/view_now_playing" />
+
             <!-- FAB -->
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/floating_action_button"

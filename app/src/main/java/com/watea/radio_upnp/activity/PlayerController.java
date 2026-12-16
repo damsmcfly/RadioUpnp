@@ -77,6 +77,8 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
   @NonNull
   private final View playerBarView;
   @NonNull
+  private final NowPlayingCard nowPlayingCard;
+  @NonNull
   private final ImageButton playImageButton;
   @NonNull
   private final ImageButton preferredImageButton;
@@ -165,6 +167,7 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
     public void onMediaMetadataChanged(@NonNull MediaMetadata mediaMetadata) {
       final CharSequence displayTitle = mediaMetadata.displayTitle;
       playedRadioInformationTextView.setText((displayTitle == null) ? "" : displayTitle);
+      nowPlayingCard.setInformation(displayTitle);
       if ((displayTitle != null) && !displayTitle.toString().isEmpty()) {
         // User help for first valid information after a few time
         informationPressUserHint.show();
@@ -188,6 +191,7 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
     this.mainActivity = mainActivity;
     this.sleepController = sleepController;
     playerBarView = view;
+    nowPlayingCard = new NowPlayingCard(mainActivity, view.findViewById(R.id.expand_image_button));
     // Build alert dialogs
     playLongPressUserHint = new UserHint(mainActivity, R.string.key_play_long_press_got_it, R.string.play_long_press);
     informationPressUserHint = new UserHint(mainActivity, R.string.key_information_press_got_it, R.string.information_press, 40);
@@ -468,6 +472,7 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
   // true if valid radio, false otherwise
   private boolean onNewCurrentRadio() {
     final Radio radio = getCurrentRadio();
+    nowPlayingCard.setRadio(radio);
     // Manage radio description
     final boolean isVisible = (radio != null);
     // Bar is hidden until a radio has been selected
@@ -487,6 +492,11 @@ class PlayerController implements RadiosMainAdapter.CurrentRadioListenerSetter {
       listener.accept(radio);
     }
     return isVisible;
+  }
+
+  @NonNull
+  NowPlayingCard getNowPlayingCard() {
+    return nowPlayingCard;
   }
 
   private void fillPlaylist() {

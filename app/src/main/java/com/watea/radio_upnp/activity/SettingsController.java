@@ -32,6 +32,9 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CompoundButton;
+import android.widget.EditText;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.widget.TextView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -166,6 +169,23 @@ class SettingsController {
       });
       row.addView(swatchView, layoutParams);
     }
+    // Last.fm API key, saved as typed
+    final EditText lastFmEditText = view.findViewById(R.id.lastfm_api_key_edit_text);
+    lastFmEditText.setText(sharedPreferences.getString(mainActivity.getString(R.string.key_lastfm_api_key), ""));
+    lastFmEditText.addTextChangedListener(new TextWatcher() {
+      @Override
+      public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+      }
+
+      @Override
+      public void onTextChanged(CharSequence s, int start, int before, int count) {
+      }
+
+      @Override
+      public void afterTextChanged(Editable editable) {
+        sharedPreferences.edit().putString(mainActivity.getString(R.string.key_lastfm_api_key), editable.toString().trim()).apply();
+      }
+    });
     // PCM
     final boolean isPcm = sharedPreferences.getBoolean(mainActivity.getString(R.string.key_pcm_mode), RadioService.KEY_PCM_MODE_DEFAULT);
     ((RadioButton) view.findViewById(isPcm ? R.id.pcm_radio_button : R.id.passthrough_radio_button)).setChecked(true);

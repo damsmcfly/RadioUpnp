@@ -65,6 +65,16 @@
 
     </LinearLayout>
 
+    <!-- Opens / closes the full now-playing card -->
+    <ImageButton
+        android:id="@+id/expand_image_button"
+        android:layout_width="44dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/now_playing"
+        app:srcCompat="@drawable/ic_open_in_full_white_24dp"
+        app:tint="?attr/barForeground" />
+
     <!-- Favourite toggle (heart, distinct from the list filter) -->
     <ImageButton
         android:id="@+id/preferred_image_button"

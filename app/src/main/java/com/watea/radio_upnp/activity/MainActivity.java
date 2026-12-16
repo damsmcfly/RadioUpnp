@@ -317,6 +317,9 @@ public class MainActivity extends AppCompatActivity {
   }
 
   void onFragmentResume(@NonNull MainActivityFragment mainActivityFragment) {
+    if (playerController != null) {
+      playerController.getNowPlayingCard().hide();
+    }
     invalidateOptionsMenu();
     assert getSupportActionBar() != null;
     getSupportActionBar().setTitle(mainActivityFragment.getTitle());
@@ -565,6 +568,11 @@ public class MainActivity extends AppCompatActivity {
   // Called directly (arrow, pages), not through the shared back dispatcher:
   // another registered callback could take the event and drop it
   void goBack() {
+    // Full now-playing card closes first
+    if ((playerController != null) && playerController.getNowPlayingCard().isShowing()) {
+      playerController.getNowPlayingCard().hide();
+      return;
+    }
     final FragmentManager fragmentManager = getSupportFragmentManager();
     executePendingTransactions();
     if (fragmentManager.getBackStackEntryCount() > 0) {
