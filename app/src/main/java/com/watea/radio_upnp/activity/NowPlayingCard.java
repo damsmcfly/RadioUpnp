@@ -44,6 +44,7 @@ import androidx.annotation.Nullable;
 import com.watea.radio_upnp.R;
 import com.watea.radio_upnp.model.Radio;
 import com.watea.radio_upnp.model.Radios;
+import com.watea.radio_upnp.service.Scrobbler;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -333,7 +334,7 @@ class NowPlayingCard {
           final JSONObject albumObject = track.optJSONObject("album");
           if (albumObject != null) {
             final String albumTitle = albumObject.optString("title");
-            album = albumTitle.isEmpty() ? null : albumTitle;
+            album = Scrobbler.cleanAlbum(albumTitle);
           }
           final long listeners = track.optLong("listeners", -1);
           final long plays = track.optLong("playcount", -1);

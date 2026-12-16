@@ -312,16 +312,30 @@ public class Scrobbler {
           .build().toString(), null)).optJSONArray("results");
         if ((results != null) && (results.length() > 0)) {
           // iTunes marks singles and EPs in the album name
-          result = emptyToNull(results.getJSONObject(0).optString("collectionName")
-            .replaceAll(" - (Single|EP)$", "").trim());
+          result = emptyToNull(results.getJSONObject(0).optString("collectionName"));
         }
       } catch (Exception exception) {
         Log.d(LOG_TAG, "iTunes album lookup failed", exception);
       }
     }
+    // Whatever the source
+    result = cleanAlbum(result);
     albumKey = key;
     album = result;
     return result;
+  }
+
+  // Drops release-type suffixes some catalogues add: "X - Single", "X - EP", "X (Single)", "X [EP]"
+  @Nullable
+  public static String cleanAlbum(@Nullable String album) {
+    if (album == null) {
+      return null;
+    }
+    final String cleaned = album
+      .replaceAll("(?i)\\s*[-\u2013\u2014]\\s*(single|ep)\\s*$", "")
+      .replaceAll("(?i)\\s*[(\\[]\\s*(single|ep)\\s*[)\\]]\\s*$", "")
+      .trim();
+    return cleaned.isEmpty() ? null : cleaned;
   }
 
   @Nullable
