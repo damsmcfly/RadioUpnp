@@ -15,6 +15,11 @@ android {
     }
 
     buildTypes {
+        // TEST BUILD ONLY (not part of the PR): installs next to the official app
+        debug {
+            applicationIdSuffix = '.formtest'
+            versionNameSuffix = '-formtest'
+        }
         release {
             minifyEnabled = true
             proguardFiles = [getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro']
