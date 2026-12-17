@@ -22,12 +22,18 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build APK (open flavor, debug-signed)
+      - name: Build APKs (open and full flavors, debug-signed)
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleOpenDebug
+          ./gradlew --no-daemon assembleOpenDebug assembleFullDebug
 
+      # Open: no Google services. Full: with Google Cast.
       - uses: actions/upload-artifact@v4
         with:
           name: radioupnp-addedit-form-test-apk
           path: app/build/outputs/apk/open/debug/*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radioupnp-addedit-form-test-full-apk
+          path: app/build/outputs/apk/full/debug/*.apk
