@@ -163,11 +163,14 @@ public class MainActivity extends AppCompatActivity {
     assert getSupportActionBar() != null;
     getSupportActionBar().setDisplayHomeAsUpEnabled(true);
     // AppBarLayout and Toolbar
-    toolbarUserHint = new UserHint(this, R.string.key_toolbar_got_it, R.string.toolbar_press, 50);
+    toolbarUserHint = new UserHint(this, R.string.key_toolbar_got_it, R.string.toolbar_press, 5);
     (appBarLayout = findViewById(R.id.appbar_layout)).addOnOffsetChangedListener(
       (localAppBarLayout, verticalOffset) -> {
+        // Counted once per move away from expanded, not per offset step
+        if (isToolbarExpanded && (verticalOffset != 0)) {
+          toolbarUserHint.show();
+        }
         isToolbarExpanded = (verticalOffset == 0);
-        toolbarUserHint.show();
       });
     // No drag on the bar itself: a tap with a slight vertical slide would be lost by its buttons
     final AppBarLayout.Behavior appBarBehavior = new AppBarLayout.Behavior();
