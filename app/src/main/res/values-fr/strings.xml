@@ -144,6 +144,8 @@
     <string name="icon_from_website">Chercher le logo sur le site de la station</string>
     <string name="icon_from_device">Choisir le logo sur l\'appareil</string>
     <string name="icon_from_url">Saisir l\'URL du logo</string>
+    <string name="icon_find">Chercher le logo</string>
+    <string name="icon_load">Charger le logo</string>
     <string name="radio_name_example">ex. RADIO PARADISE</string>
     <string name="test_stream">Tester le flux</string>
     <string name="radio_added">%s ajoutée</string>

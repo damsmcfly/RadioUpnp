@@ -144,6 +144,8 @@
     <string name="icon_from_website">在电台网站上查找台标</string>
     <string name="icon_from_device">在设备上选择台标</string>
     <string name="icon_from_url">输入台标网址</string>
+    <string name="icon_find">查找台标</string>
+    <string name="icon_load">加载台标</string>
     <string name="radio_name_example">例如 RADIO PARADISE</string>
     <string name="test_stream">测试音频流</string>
     <string name="radio_added">已添加 %s</string>

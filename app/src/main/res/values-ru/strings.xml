@@ -144,6 +144,8 @@
     <string name="icon_from_website">Найти логотип на сайте радиостанции</string>
     <string name="icon_from_device">Выбрать логотип на устройстве</string>
     <string name="icon_from_url">Ввести URL логотипа</string>
+    <string name="icon_find">Найти логотип</string>
+    <string name="icon_load">Загрузить логотип</string>
     <string name="radio_name_example">напр. RADIO PARADISE</string>
     <string name="test_stream">Проверить поток</string>
     <string name="radio_added">Добавлено: %s</string>
