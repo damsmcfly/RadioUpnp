@@ -24,7 +24,6 @@
     <string name="and">И</string>
     <string name="radio_service_notification_name">Экран радио и управление</string>
     <string name="alarm_service_notification_name">Будильник</string>
-    <string name="optional"><b>Необязательно:</b></string>
     <string name="legend_streaming_url">URL потока</string>
     <string name="legend_streaming_url_example">напр. https://stream.myradio.ru/live.mp3</string>
     <string name="legend_page_url">Сайт радиостанции (необязательно)</string>
@@ -141,10 +140,9 @@
     <!-- Add / edit form -->
     <string name="form_station">Радиостанция</string>
     <string name="form_logo">Логотип (необязательно)</string>
-    <string name="icon_from_website">Найти логотип на сайте радиостанции</string>
+    <string name="icon_from_website">Найти на сайте</string>
     <string name="icon_from_device">Выбрать логотип на устройстве</string>
     <string name="icon_from_url">Ввести URL логотипа</string>
-    <string name="icon_find">Найти логотип</string>
     <string name="icon_load">Загрузить логотип</string>
     <string name="radio_name_example">напр. RADIO PARADISE</string>
     <string name="test_stream">Проверить поток</string>

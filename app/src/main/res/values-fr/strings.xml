@@ -24,7 +24,6 @@
     <string name="and">ET</string>
     <string name="radio_service_notification_name">Affichage et contrôle de la radio</string>
     <string name="alarm_service_notification_name">Alarme</string>
-    <string name="optional"><b>Facultatif:</b></string>
     <string name="legend_streaming_url">URL du flux</string>
     <string name="legend_streaming_url_example">ex. https://stream.maradio.fr/live.mp3</string>
     <string name="legend_page_url">Site web de la radio (facultatif)</string>
@@ -141,10 +140,9 @@
     <!-- Add / edit form -->
     <string name="form_station">Station</string>
     <string name="form_logo">Logo (facultatif)</string>
-    <string name="icon_from_website">Chercher le logo sur le site de la station</string>
+    <string name="icon_from_website">Chercher sur le site</string>
     <string name="icon_from_device">Choisir le logo sur l\'appareil</string>
     <string name="icon_from_url">Saisir l\'URL du logo</string>
-    <string name="icon_find">Chercher le logo</string>
     <string name="icon_load">Charger le logo</string>
     <string name="radio_name_example">ex. RADIO PARADISE</string>
     <string name="test_stream">Tester le flux</string>

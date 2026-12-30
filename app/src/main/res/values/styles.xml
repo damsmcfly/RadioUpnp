@@ -118,7 +118,7 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <!-- Radio or check option, shared by the settings and the add / edit form -->
+    <!-- Radio or check option of the settings -->
     <style name="Option">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

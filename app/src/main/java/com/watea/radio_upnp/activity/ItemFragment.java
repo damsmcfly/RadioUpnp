@@ -42,7 +42,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
-import android.widget.RadioGroup;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -59,6 +58,7 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Locale;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 public abstract class ItemFragment extends MainActivityFragment {
@@ -69,8 +69,9 @@ public abstract class ItemFragment extends MainActivityFragment {
   UrlWatcher urlWatcher;
   UrlWatcher webPageWatcher;
   private UrlWatcher iconWatcher;
-  private RadioGroup iconRadioGroup;
-  private Button iconSearchButton;
+  private EditText iconEditText;
+  private Button iconWebsiteButton;
+  private Button iconLoadButton;
   private ProgressBar iconSearchProgressBar;
   private ImageView iconPreviewImageView;
   @Nullable
@@ -127,15 +128,19 @@ public abstract class ItemFragment extends MainActivityFragment {
   void onCreateView(@NonNull View view, @Nullable ViewGroup container) {
     nameEditText = view.findViewById(R.id.name_edit_text);
     urlEditText = view.findViewById(R.id.url_edit_text);
-    final EditText iconEditText = view.findViewById(R.id.icon_edit_text);
+    iconEditText = view.findViewById(R.id.icon_edit_text);
     webPageEditText = view.findViewById(R.id.web_page_edit_text);
-    iconRadioGroup = view.findViewById(R.id.icon_radio_group);
-    iconSearchButton = view.findViewById(R.id.icon_search_button);
+    iconWebsiteButton = view.findViewById(R.id.icon_website_button);
+    iconLoadButton = view.findViewById(R.id.icon_load_button);
     iconSearchProgressBar = view.findViewById(R.id.icon_search_progress_bar);
-    iconRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
-      // The logo URL field is only for the URL option
-      iconEditText.setVisibility((checkedId == R.id.icon_url_radio_button) ? View.VISIBLE : View.GONE);
-      updateIconSearchButton();
+    iconWebsiteButton.setOnClickListener(v -> iconSearch(webPageWatcher.url, RadioURL::iconSearch));
+    iconLoadButton.setOnClickListener(v -> iconSearch(iconWatcher.url, url -> new RadioURL(url).getBitmap()));
+    // The logo URL field replaces its button
+    view.findViewById(R.id.icon_url_button).setOnClickListener(v -> {
+      v.setVisibility(View.GONE);
+      iconEditText.setVisibility(View.VISIBLE);
+      iconEditText.requestFocus();
+      updateIconButtons();
     });
     iconPreviewImageView = view.findViewById(R.id.icon_preview_image_view);
     view.findViewById(R.id.test_stream_button).setOnClickListener(v -> testStream());
@@ -163,28 +168,12 @@ public abstract class ItemFragment extends MainActivityFragment {
           setRadioIcon(bitmap);
         }
       });
-    // On click, not on check: the device option may already be checked by default
-    view.findViewById(R.id.icon_device_radio_button).setOnClickListener(
+    view.findViewById(R.id.icon_device_button).setOnClickListener(
       v -> activityResultLauncher.launch(new Intent(Intent.ACTION_GET_CONTENT).setType("*/*")));
-    iconSearchButton.setOnClickListener(v -> iconSearch());
     urlWatcher = new UrlWatcher(urlEditText);
-    // Default logo option: the station website if any, else the device
-    webPageWatcher = new UrlWatcher(webPageEditText) {
-      @Override
-      void onUrlChange() {
-        if (iconRadioGroup.getCheckedRadioButtonId() != R.id.icon_url_radio_button) {
-          iconRadioGroup.check((url == null) ? R.id.icon_device_radio_button : R.id.icon_website_radio_button);
-        }
-        updateIconSearchButton();
-      }
-    };
-    iconWatcher = new UrlWatcher(iconEditText) {
-      @Override
-      void onUrlChange() {
-        updateIconSearchButton();
-      }
-    };
-    updateIconSearchButton();
+    webPageWatcher = new UrlWatcher(webPageEditText, this::updateIconButtons);
+    iconWatcher = new UrlWatcher(iconEditText, this::updateIconButtons);
+    updateIconButtons();
     // Default icon
     setRadioIcon((restoredBitmap == null) ? MainActivity.getDefaultIcon(requireContext()) : restoredBitmap);
   }
@@ -229,42 +218,29 @@ public abstract class ItemFragment extends MainActivityFragment {
     }
   }
 
-  private void iconSearch() {
+  private void iconSearch(@Nullable URL url, @NonNull Function<URL, Bitmap> search) {
     flushKeyboard();
-    if (getNetworkProxy().isDeviceOnline()) {
-      final URL url = getIconSearchUrl();
-      if (url == null) {
-        // Shall not happen: the button is hidden without a valid URL
-        Log.e(LOG_TAG, "iconSearch: no URL");
-      } else if (iconRadioGroup.getCheckedRadioButtonId() == R.id.icon_url_radio_button) {
-        new IconSearcher(() -> new RadioURL(url).getBitmap());
-      } else {
-        new IconSearcher(() -> RadioURL.iconSearch(url));
-      }
-    } else {
+    if (!getNetworkProxy().isDeviceOnline()) {
       tell(R.string.no_internet);
+    } else if (url == null) {
+      // Shall not happen: the buttons are disabled or hidden without a valid URL
+      Log.e(LOG_TAG, "iconSearch: no URL");
+    } else {
+      new IconSearcher(() -> search.apply(url));
     }
   }
 
   private void showSearchButton(boolean isShowing) {
     iconSearchProgressBar.setVisibility(getVisibleFrom(!isShowing));
-    updateIconSearchButton();
+    updateIconButtons();
   }
 
-  // Only if the checked option can succeed, and not while searching
-  private void updateIconSearchButton() {
+  // Only if they can succeed, and not while searching
+  private void updateIconButtons() {
     final boolean isSearching = (iconSearchProgressBar.getVisibility() == View.VISIBLE);
-    iconSearchButton.setText(
-      (iconRadioGroup.getCheckedRadioButtonId() == R.id.icon_website_radio_button) ? R.string.icon_find : R.string.icon_load);
-    iconSearchButton.setVisibility(getVisibleFrom((getIconSearchUrl() != null) && !isSearching));
-  }
-
-  // Null for the device option
-  @Nullable
-  private URL getIconSearchUrl() {
-    final int checkedId = iconRadioGroup.getCheckedRadioButtonId();
-    return (checkedId == R.id.icon_website_radio_button) ? webPageWatcher.url :
-      (checkedId == R.id.icon_url_radio_button) ? iconWatcher.url : null;
+    iconWebsiteButton.setEnabled((webPageWatcher.url != null) && !isSearching);
+    iconLoadButton.setVisibility(getVisibleFrom(
+      (iconEditText.getVisibility() == View.VISIBLE) && (iconWatcher.url != null) && !isSearching));
   }
 
   private void tellWait() {
@@ -278,6 +254,11 @@ public abstract class ItemFragment extends MainActivityFragment {
     URL url;
 
     private UrlWatcher(@NonNull EditText editText) {
+      this(editText, () -> {
+      });
+    }
+
+    private UrlWatcher(@NonNull EditText editText, @NonNull Runnable onUrlChange) {
       final int defaultColor = editText.getCurrentTextColor();
       final int errorColor = UiUtils.getThemeAttributeColor(requireContext(), androidx.appcompat.R.attr.colorError);
       editText.addTextChangedListener(new TextWatcher() {
@@ -297,12 +278,9 @@ public abstract class ItemFragment extends MainActivityFragment {
             url = null;
           }
           editText.setTextColor((url == null) ? errorColor : defaultColor);
-          onUrlChange();
+          onUrlChange.run();
         }
       });
-    }
-
-    void onUrlChange() {
     }
   }
 

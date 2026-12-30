@@ -24,7 +24,6 @@
     <string name="and">UND</string>
     <string name="radio_service_notification_name">Radioanzeige und Steuerung</string>
     <string name="alarm_service_notification_name">Wecker</string>
-    <string name="optional"><b>Optional:</b></string>
     <string name="legend_streaming_url">Stream-URL</string>
     <string name="legend_streaming_url_example">z. B. https://stream.meinradio.de/live.mp3</string>
     <string name="legend_page_url">Website des Senders (optional)</string>
@@ -141,10 +140,9 @@
     <!-- Add / edit form -->
     <string name="form_station">Sender</string>
     <string name="form_logo">Logo (optional)</string>
-    <string name="icon_from_website">Logo auf der Website des Senders suchen</string>
+    <string name="icon_from_website">Auf der Website suchen</string>
     <string name="icon_from_device">Logo auf dem Gerät auswählen</string>
     <string name="icon_from_url">URL des Logos eingeben</string>
-    <string name="icon_find">Logo suchen</string>
     <string name="icon_load">Logo laden</string>
     <string name="radio_name_example">z. B. RADIO PARADISE</string>
     <string name="test_stream">Stream testen</string>
